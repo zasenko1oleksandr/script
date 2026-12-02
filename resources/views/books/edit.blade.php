@@ -15,14 +15,7 @@
                 </ul>
             </div>
         @endif
-        <select name="authors[]" multiple class="form-control">
-            @foreach($authors as $author)
-                <option value="{{ $author->author_id }}"
-                    {{ $book->authors->contains($author->author_id) ? 'selected' : '' }}>
-                    {{ $author->name }}
-                </option>
-            @endforeach
-        </select>
+
         <form method="POST" action="{{ route('books.update', $book->id) }}">
             @csrf
             @method('PUT')
@@ -33,8 +26,19 @@
             </div>
 
             <div style="margin-bottom: 15px;">
-                <label for="author">Автор:</label><br>
-                <input type="text" id="author" name="author" value="{{ old('author', $book->author) }}" required style="width: 100%; padding: 8px;">
+                <label for="authors">Автори:</label><br>
+                @php
+                    $selectedAuthors = old('authors', $book->authors->pluck('author_id')->toArray());
+                @endphp
+                <select id="authors" name="authors[]" multiple class="form-control" style="width: 100%; padding: 8px; min-height: 100px;">
+                    @foreach($authors as $author)
+                        <option value="{{ $author->author_id }}"
+                            {{ in_array($author->author_id, (array) $selectedAuthors) ? 'selected' : '' }}>
+                            {{ $author->name }}
+                        </option>
+                    @endforeach
+                </select>
+                <small>Утримуйте Ctrl (Cmd на Mac), щоб обрати або зняти вибір кількох авторів.</small>
             </div>
 
             <div style="margin-bottom: 15px;">

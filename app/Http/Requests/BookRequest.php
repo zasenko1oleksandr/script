@@ -14,9 +14,7 @@ class BookRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => ['required', 'string', 'max:255'],
-            'authors' => 'required|array',
-            'authors.*' => 'exists:authors,author_id',
+            'title' => ['required', 'string', 'max:20'],
             'year' => ['required', 'integer', 'min:1000', 'max:2026'],
             'pages' => ['required', 'integer', 'min:1'],
             'genre' => ['required', 'string', 'max:100'],
