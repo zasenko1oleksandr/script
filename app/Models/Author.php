@@ -9,7 +9,6 @@ class Author extends Model
 
     protected $fillable = [
         'name',
-        // інші поля автора за потреби
     ];
 
     public function books()
