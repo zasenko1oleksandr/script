@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\BlogRequest;
 use App\Models\Blog;
 use App\Models\Category;
 use App\Models\Filter;
-use Illuminate\Http\Request;
-use App\Http\Requests\BlogRequest;
 use App\Queries\BlogFilter;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class BlogController extends Controller
 {
@@ -53,6 +54,8 @@ class BlogController extends Controller
      */
     public function create()
     {
+        Gate::authorize('create', Blog::class);
+
         return view('blog.create', [
             'categories' => Category::orderBy('category_name')->pluck('category_name', 'category_id'),
             'filters' => Filter::pluck('filter_name', 'filter_id'),
@@ -64,6 +67,8 @@ class BlogController extends Controller
      */
     public function store(BlogRequest $request)
     {
+        Gate::authorize('create', Blog::class);
+
         $data = $request->validated();
 
         $blog = Blog::create([
@@ -89,6 +94,8 @@ class BlogController extends Controller
      */
     public function edit(Blog $blog)
     {
+        Gate::authorize('update', $blog);
+
         $blog->load('filters');
 
         return view('blog.edit', [
@@ -112,6 +119,8 @@ class BlogController extends Controller
      */
     public function update(BlogRequest $request, Blog $blog)
     {
+        Gate::authorize('update', $blog);
+
         $data = $request->validated();
 
         $blog->update(

@@ -9,6 +9,7 @@ use App\Http\Middleware\TrackVisit;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\FilterController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\CabinetController;
 
 Route::middleware(TrackVisit::class)->group(function () {
 
@@ -62,6 +63,7 @@ Route::middleware(TrackVisit::class)->group(function () {
         '/blog/{blog}/tags',
         [BlogController::class, 'tagsStore']
     )->name('blog.tags.store');
+
     Route::middleware('auth')->group(function () {
         Route::get('/blog/admin', [
             BlogController::class, 'admin'
@@ -72,15 +74,33 @@ Route::middleware(TrackVisit::class)->group(function () {
         Route::post('/blog/{blog}/tags', [
             BlogController::class, 'tagsStore'
         ])->name('blog.tags.store');
-        Route::resource('blog', BlogController::class) ->except(['index', 'show']);
-        Route::resource('filters', FilterController::class) ->except(['show']);
+        Route::resource('blog', BlogController::class)->except(['index', 'show']);
+        Route::resource('filters', FilterController::class)->except(['show']);
+    });
+
+    Route::middleware(['auth', 'role:admin'])->group(function () {
         Route::get('/users', [
             UserController::class, 'index'
         ])->name('users.index');
+        Route::get('/users/{user}/edit', [
+            UserController::class, 'edit'
+        ])->name('users.edit');
+        Route::put('/users/{user}', [
+            UserController::class, 'update'
+        ])->name('users.update');
+        Route::delete('/users/{user}', [
+            UserController::class, 'destroy'
+        ])->name('users.destroy');
     });
+
+    Route::get(
+        '/cabinet',
+        [CabinetController::class, 'index']
+    )->middleware('auth')->name('cabinet');
+
     Route::resource('blog', BlogController::class);
     Route::resource('filters', FilterController::class)->except(['show']);
-    Route::get('/blog/admin', [BlogController::class, 'admin']) ->name('blog.admin');
+    Route::get('/blog/admin', [BlogController::class, 'admin'])->name('blog.admin');
     Route::resource('blog', BlogController::class);
     require __DIR__ . '/auth.php';
     Route::get('/blog', [
@@ -91,7 +111,6 @@ Route::middleware(TrackVisit::class)->group(function () {
     ])->name('blog.show');
     Route::get('/books', [BookController::class, 'index'])->name('books.index');
     Route::get('/books/{book}', [BookController::class, 'show'])->name('books.show');
-
 
     Route::middleware('auth')->group(function () {
         Route::resource('books', BookController::class)->except(['index', 'show']);
