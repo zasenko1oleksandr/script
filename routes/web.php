@@ -78,6 +78,10 @@ Route::middleware(TrackVisit::class)->group(function () {
             UserController::class, 'index'
         ])->name('users.index');
     });
+    Route::get(
+        '/cabinet',
+        [CabinetController::class, 'index']
+    )->middleware('auth')->name('cabinet');
     Route::resource('blog', BlogController::class);
     Route::resource('filters', FilterController::class)->except(['show']);
     Route::get('/blog/admin', [BlogController::class, 'admin']) ->name('blog.admin');
